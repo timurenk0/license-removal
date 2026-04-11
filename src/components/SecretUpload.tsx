@@ -1,10 +1,14 @@
-import { useState } from "react";
-import readCsv from "../utils/readCsv";
+import { useEffect, useState } from "react";
+import readEnv from "../utils/readEnv";
+
+
+function _checkEnv(): boolean {
+  return !!localStorage.getItem("CLIENT_ID") && !!localStorage.getItem("CLIENT_SECRET") && !!localStorage.getItem("TENANT_ID")
+}
 
 export default function SecretUpload() {
   const [ env, setEnv ] = useState<File | null>(null);
-
-  console.log(env);
+  const [ isEnv, setIsEnv ] = useState(() => _checkEnv());
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -12,7 +16,7 @@ export default function SecretUpload() {
     }
   }
 
-  const handleSubmit = (e: React.SubmitEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
 
     if (!env) {
@@ -20,12 +24,14 @@ export default function SecretUpload() {
       return;
     }
 
-    const contents =readCsv(env);
-
-    // console.log("Uploaded file:", contents);
-    console.log(contents)
+    const [, error] = await readEnv(env);
+    if (error) {
+      alert(error);
+      return;
+    }
+    setIsEnv(() => _checkEnv());
   }
-  
+
   return (
     <div className="flex items-center gap-4">
         <form onSubmit={handleSubmit}>
@@ -35,8 +41,8 @@ export default function SecretUpload() {
             <button className="bg-green-200 rounded mt-2 hover:bg-green-400 cursor-pointer">Submit</button>
           </div>
         </form>
-        {env && (
-            <h1>Check</h1>
+        {isEnv && (
+            <h1>✅ Secrets uploaded</h1>
         )}
     </div>
   )
