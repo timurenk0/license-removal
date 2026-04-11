@@ -20,7 +20,7 @@ export default function SecretUpload() {
     e.preventDefault();
 
     if (!env) {
-      alert("Please upload a CSV file first!");
+      alert("Please upload an ENV file first!");
       return;
     }
 
