@@ -38,7 +38,7 @@ export default function SecretUpload() {
           <div className="flex flex-col w-80">
             <label htmlFor="env-upload">Upload secrets file*</label>
             <input type="file" accept=".env" id="env-upload" className="border" onChange={handleFileChange} />
-            <button className="bg-green-200 rounded mt-2 hover:bg-green-400 cursor-pointer">Submit</button>
+            <button className="bg-blue-300 rounded mt-2 hover:bg-blue-400 cursor-pointer">Submit</button>
           </div>
         </form>
         {isEnv && (
