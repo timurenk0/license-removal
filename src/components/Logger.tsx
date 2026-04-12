@@ -36,8 +36,8 @@ export default function Logger() {
             Logger
         </div>
         <div className="w-full px-1 py-2">
-            { messages.map(m => (
-                <p>
+            { messages.map((m, i) => (
+                <p key={i}>
                     <span className={`font-bold ${m.color}`}>[{m.severity}]{" "}</span>
                     { m.message }
                 </p>

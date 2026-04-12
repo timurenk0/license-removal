@@ -1,9 +1,10 @@
 import { useState } from "react";
 import readCsv from "../utils/readCsv";
 
-export default function FileUpload() {
+export default function FileUpload({ studentSetter }: { studentSetter: (data: string[]) => void }) {
   const [ csv, setCsv ] = useState<File | null>(null);
   const [ headers, setHeaders ] = useState<string[] | null>(null);
+  const [ values, setValues ] = useState<string[][] | null>(null);
   const [ selectedHeader, setSelectedHeader ] = useState<string | null>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -22,11 +23,10 @@ export default function FileUpload() {
     
     const res = await readCsv(csv);
 
-    setHeaders(res);
+    setHeaders(res[0]);
+    setValues(res.slice(1));
   }
   
-  console.log(selectedHeader);
-
   return (
     <div className="flex items-center gap-4">
       <form onSubmit={handleSubmit}>
@@ -36,10 +36,21 @@ export default function FileUpload() {
           <button className="bg-blue-300 roudned mt-2 hover:bg-blue-400 cursor-pointer rounded">Submit</button>
         </div>
       </form>
-      { headers && (
+      { (headers && values) && (
         <>
           <label htmlFor="headers">Student email column name</label>
-          <select id="headers" onChange={e => setSelectedHeader((e.target as HTMLSelectElement).value)}>
+          <select id="headers" onChange={e => {
+              setSelectedHeader((e.target as HTMLSelectElement).value)
+              const index = headers.indexOf(e.target.value);
+              
+              const emailList = [];
+
+              for (let arr of values) {
+                emailList.push(arr[index]);
+              }
+
+              studentSetter(emailList);
+            }}>
             <option value="" disabled>Select a column</option>
             { headers.map((h, i) => (
               <option value={h} key={i}>{h}</option>
